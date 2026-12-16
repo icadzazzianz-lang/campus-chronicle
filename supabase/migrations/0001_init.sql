@@ -91,9 +91,9 @@ create table adjudicators (
   rating           numeric(4,2) not null default 5 check (rating >= 0 and rating <= 10),
   is_independent   boolean not null default false,
   active           boolean not null default true,
-  -- Private link credential. 32 random bytes, base64url. Never exposed to anon.
+  -- Private link credential: two v4 UUIDs (244 random bits), base64url. Never exposed to anon.
   access_token     text not null unique default
-                     translate(encode(gen_random_bytes(32), 'base64'), '+/=', '-_'),
+                     translate(encode(decode(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'hex'), 'base64'), '+/=', '-_'),
   token_rotated_at timestamptz,
   created_at       timestamptz not null default now(),
   unique (id, tournament_id),
