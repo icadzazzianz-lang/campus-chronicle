@@ -76,7 +76,8 @@ export async function loadState(db: Db, tournamentId: string): Promise<Tournamen
     all<BreakEntryRow>(db.from("break_entries").select("*").eq("tournament_id", t).order("rank")),
   ]);
   const roundIds = rounds.map((r) => r.id);
-  let motions: MotionRow[] = [], debates: DebateFull[] = [], ballots: BallotFull[] = [];
+  let motions: MotionRow[] = [], debates: DebateFull[] = [];
+  const ballots: BallotFull[] = [];
   let teamResults: DebateTeamResultRow[] = [], speakerResults: SpeakerRoundResultRow[] = [];
   if (roundIds.length) {
     [motions, debates, teamResults, speakerResults] = await Promise.all([

@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { siteUrl } from "@/lib/site-url";
 import { requireTournament } from "@/lib/services/auth";
 import { Card } from "@/components/ui";
 import type { AdjudicatorRow, ConflictRow, InstitutionRow, RoomRow, SpeakerRow, TeamRow } from "@/lib/db/types";
+import { JudgeControls, TeamControls } from "./Rows";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Participants" };
@@ -19,42 +22,49 @@ export default async function Participants({ params }: { params: Promise<{ slug:
   const instName = new Map((inst.data ?? []).map((i) => [i.id, i.code]));
   const teamName = new Map((teams.data ?? []).map((x) => [x.id, x.name]));
   const adjName = new Map((adjs.data ?? []).map((x) => [x.id, x.name]));
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const site = await siteUrl();
+  const director = role === "tab_director";
   const th = "px-3 py-2 text-left font-medium";
   const td = "px-3 py-2 align-top";
 
   return (
     <div className="space-y-6">
-      <Card title={`Teams (${teams.data?.length ?? 0})`}>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50"><tr><th className={th}>Team</th><th className={th}>Institution</th><th className={th}>Speakers</th><th className={th}>Seed</th></tr></thead>
-          <tbody>
-            {teams.data?.map((x) => (
-              <tr key={x.id} className="border-t">
-                <td className={td}>{x.name}{x.is_swing && <span className="ml-2 rounded bg-amber-100 px-1 text-xs">swing</span>}</td>
-                <td className={td}>{x.institution_id ? instName.get(x.institution_id) : "—"}</td>
-                <td className={td}>{x.speakers.sort((a, b) => a.order_hint - b.order_hint).map((s) => s.name).join(", ")}</td>
-                <td className={td}>{x.seed ?? ""}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <Card title={`Judges (${adjs.data?.length ?? 0})`}
+        actions={director && <Link href={`/admin/t/${slug}/participants/cards`} className="text-sm text-blue-700 underline">Print QR cards for judges</Link>}>
+        <p className="mb-2 text-sm text-slate-600">Each judge has a private link (no password). Send it to them or print their QR card. Higher rating = stronger judge (chairs top rooms).</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50"><tr><th className={th}>Name</th><th className={th}>Institution</th><th className={th}>Rating · link</th></tr></thead>
+            <tbody>
+              {adjs.data?.map((a) => (
+                <tr key={a.id} className={a.active ? "border-t" : "border-t text-slate-400"}>
+                  <td className={td}>{a.name}{a.is_independent && <span className="ml-2 rounded bg-slate-100 px-1 text-xs">independent</span>}</td>
+                  <td className={td}>{a.institution_id ? instName.get(a.institution_id) : "—"}</td>
+                  <td className={td}><JudgeControls slug={slug} id={a.id} rating={Number(a.rating)} active={a.active} link={`${site}/j/${a.access_token}`} director={director} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
 
-      <Card title={`Judges (${adjs.data?.length ?? 0})`}>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50"><tr><th className={th}>Name</th><th className={th}>Institution</th><th className={th}>Rating</th>{role === "tab_director" && <th className={th}>Private ballot link</th>}</tr></thead>
-          <tbody>
-            {adjs.data?.map((a) => (
-              <tr key={a.id} className="border-t">
-                <td className={td}>{a.name}{a.is_independent && <span className="ml-2 rounded bg-slate-100 px-1 text-xs">independent</span>}</td>
-                <td className={td}>{a.institution_id ? instName.get(a.institution_id) : "—"}</td>
-                <td className={td + " tabular-nums"}>{Number(a.rating).toFixed(1)}</td>
-                {role === "tab_director" && <td className={td}><code className="break-all text-xs">{site}/j/{a.access_token}</code></td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <Card title={`Teams (${teams.data?.filter((x) => x.active).length ?? 0} competing)`}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50"><tr><th className={th}>Team</th><th className={th}>Institution</th><th className={th}>Speakers</th><th className={th}>Seed</th>{director && <th className={th}>Status</th>}</tr></thead>
+            <tbody>
+              {teams.data?.map((x) => (
+                <tr key={x.id} className={x.active ? "border-t" : "border-t text-slate-400"}>
+                  <td className={td}>{x.name}{x.is_swing && <span className="ml-2 rounded bg-amber-100 px-1 text-xs">swing</span>}</td>
+                  <td className={td}>{x.institution_id ? instName.get(x.institution_id) : "—"}</td>
+                  <td className={td}>{[...x.speakers].sort((a, b) => a.order_hint - b.order_hint).map((s) => s.name).join(", ")}</td>
+                  <td className={td}>{x.seed ?? ""}</td>
+                  {director && <td className={td}><TeamControls slug={slug} id={x.id} active={x.active} swing={x.is_swing} /></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
