@@ -69,7 +69,7 @@ create table teams (
   created_at     timestamptz not null default now(),
   unique (tournament_id, name),
   unique (id, tournament_id),
-  foreign key (institution_id, tournament_id) references institutions(id, tournament_id) on delete restrict
+  foreign key (institution_id, tournament_id) references institutions(id, tournament_id)  -- no action: checked at end of statement, so deleting a whole tournament works
 );
 
 create table speakers (
@@ -97,7 +97,7 @@ create table adjudicators (
   token_rotated_at timestamptz,
   created_at       timestamptz not null default now(),
   unique (id, tournament_id),
-  foreign key (institution_id, tournament_id) references institutions(id, tournament_id) on delete restrict
+  foreign key (institution_id, tournament_id) references institutions(id, tournament_id)  -- no action: checked at end of statement, so deleting a whole tournament works
 );
 
 create table rooms (
@@ -186,7 +186,7 @@ create table debate_teams (
   id        uuid primary key default gen_random_uuid(),
   debate_id uuid not null,
   round_id  uuid not null,
-  team_id   uuid not null references teams(id) on delete restrict,
+  team_id   uuid not null references teams(id) on delete cascade,
   side      debate_side not null,
   unique (debate_id, side),
   unique (round_id, team_id),                 -- a team debates at most once per round
@@ -197,7 +197,7 @@ create table debate_adjudicators (
   id             uuid primary key default gen_random_uuid(),
   debate_id      uuid not null,
   round_id       uuid not null,
-  adjudicator_id uuid not null references adjudicators(id) on delete restrict,
+  adjudicator_id uuid not null references adjudicators(id) on delete cascade,
   role           adj_role not null,
   unique (round_id, adjudicator_id),          -- a judge sits in one room per round
   foreign key (debate_id, round_id) references debates(id, round_id) on delete cascade
@@ -212,7 +212,7 @@ create unique index debate_adjudicators_one_chair
 create table ballots (
   id                   uuid primary key default gen_random_uuid(),
   debate_id            uuid not null references debates(id) on delete cascade,
-  adjudicator_id       uuid references adjudicators(id) on delete restrict, -- null = admin consensus entry
+  adjudicator_id       uuid references adjudicators(id) on delete cascade,  -- null = admin consensus entry
   version              int not null default 1 check (version > 0),
   status               ballot_status not null default 'active',
   winner_side          debate_side,           -- 2-team formats
@@ -235,7 +235,7 @@ create table speaker_scores (
   side       debate_side not null,
   position   int not null check (position > 0),   -- substantive: 1..n ; reply: 1
   is_reply   boolean not null default false,
-  speaker_id uuid not null references speakers(id) on delete restrict,
+  speaker_id uuid not null references speakers(id) on delete cascade,
   score      numeric(5,2) not null,
   unique (ballot_id, side, position, is_reply)
 );

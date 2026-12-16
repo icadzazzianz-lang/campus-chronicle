@@ -31,7 +31,7 @@ const TRANSITIONS: Record<RoundAction, { from: readonly RoundStatus[]; to: Round
   release_motion: { from: ["released"], to: "motion_released" },
   start_debating: { from: ["motion_released"], to: "debating" },
   // Set automatically when the last ballot arrives; admins may also set it.
-  mark_ballots_in: { from: ["debating"], to: "ballots_in" },
+  mark_ballots_in: { from: ["motion_released", "debating"], to: "ballots_in" },
   confirm_results: { from: ["ballots_in"], to: "confirmed" },
   // Re-open a confirmed round so a past ballot can be corrected.
   reopen: { from: ["confirmed"], to: "ballots_in" },

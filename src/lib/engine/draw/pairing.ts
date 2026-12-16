@@ -8,7 +8,7 @@
  *   same institution, hard                1e7   — only used if unavoidable, then flagged
  *   different brackets (per bracket gap)  1e5   — only if constraints force it
  *   same institution, soft                5e3
- *   side imbalance                        50 × Σ balance² after
+ *   side imbalance                        1000 × Σ balance² after
  *   position within bracket               (fold / high-high deviation)²
  *
  * Odd brackets are fixed first by pulling up the lowest-ranked team of the
@@ -59,7 +59,7 @@ export const COST = {
   institutionHard: 1e7,
   bracket: 1e5,
   institutionSoft: 5e3,
-  side: 50,
+  side: 1000,
 } as const;
 
 export function generateDraw(req: DrawRequest): DrawResult {

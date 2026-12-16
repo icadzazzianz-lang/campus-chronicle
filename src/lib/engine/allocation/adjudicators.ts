@@ -99,21 +99,23 @@ export function allocateAdjudicators(req: AllocationRequest): AllocationResult {
   };
 
   // --- Chairs -----------------------------------------------------------------
-  const chairs = judges.slice(0, Math.min(n, judges.length));
-  if (chairs.length) {
-    // Rows = chairs, columns = rooms (rooms ≥ chairs).
-    const assign = hungarian(chairs.map((j) => debates.map((_, k) => seatCost(j, k))));
-    assign.forEach((k, i) => debates[k].adjudicators.push({ adjudicatorId: chairs[i].id, role: "chair" }));
+  // Rows = rooms, columns = every judge: the strength term makes the best
+  // judges chair (top rooms first) while conflicted judges are passed over.
+  const chairRooms = Math.min(n, judges.length);
+  if (chairRooms) {
+    const assign = hungarian(debates.slice(0, chairRooms).map((_, k) => judges.map((j) => seatCost(j, k))));
+    assign.forEach((ji, k) => debates[k].adjudicators.push({ adjudicatorId: judges[ji].id, role: "chair" }));
   }
+  const chairIds = new Set(debates.flatMap((d) => d.adjudicators.map((a) => a.adjudicatorId)));
 
   // --- Panellists ---------------------------------------------------------------
-  const panellists = judges.slice(chairs.length, chairs.length + panels * extraPerPanel);
-  if (panellists.length) {
+  const rest = judges.filter((j) => !chairIds.has(j.id));
+  if (panels > 0 && rest.length) {
     const seats: number[] = [];
     for (let k = 0; k < panels; k++) for (let s = 0; s < extraPerPanel; s++) seats.push(k);
     const chairOf = (k: number) => debates[k].adjudicators.find((a) => a.role === "chair")?.adjudicatorId;
-    const assign = hungarian(panellists.map((j) => seats.map((k) => seatCost(j, k, chairOf(k)))));
-    assign.forEach((s, i) => debates[seats[s]].adjudicators.push({ adjudicatorId: panellists[i].id, role: "panellist" }));
+    const assign = hungarian(seats.map((k) => rest.map((j) => seatCost(j, k, chairOf(k)))));
+    assign.forEach((ji, si) => debates[seats[si]].adjudicators.push({ adjudicatorId: rest[ji].id, role: "panellist" }));
 
     // Fix panellist–panellist conflicts by swapping with another room's panellist.
     for (let k = 0; k < panels; k++) {

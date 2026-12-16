@@ -209,6 +209,16 @@ describe("adjudicator allocation", () => {
     expect(r.debates[0].adjudicators[0].adjudicatorId).not.toBe("J1");
   });
 
+  it("passes over a conflicted top judge when there is only one room", () => {
+    const one = [draw[0]];
+    const conflicts = [{ adjudicatorId: "J1", teamId: one[0].teams[0].teamId }];
+    const r = allocateAdjudicators({ debates: one, adjudicators: judges(5), teams, conflicts, history: [], panelSize: 3, avoidRepeat: true });
+    const ids = r.debates[0].adjudicators.map((a) => a.adjudicatorId);
+    expect(ids).not.toContain("J1");
+    expect(r.debates[0].adjudicators.find((a) => a.role === "chair")!.adjudicatorId).toBe("J2");
+    expect(ids).toHaveLength(3);
+  });
+
   it("avoids sending a judge to the same team again", () => {
     const history: PastDebate[] = [{ roundSeq: 1, teams: draw[0].teams, adjudicatorIds: ["J1"] }];
     const r = allocateAdjudicators({ debates: draw, adjudicators: judges(4), teams, conflicts: [], history, panelSize: 1, avoidRepeat: true });

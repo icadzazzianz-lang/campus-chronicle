@@ -19,7 +19,8 @@ declare
   n_adjs int := 0; n_rooms int := 0; n_conflicts int := 0;
   missing text;
 begin
-  if not is_director(p_tournament) then
+  -- The service key (seed script) may import; otherwise directors only.
+  if not (current_user = 'service_role' or is_director(p_tournament)) then
     raise exception 'Only a tab director can import data' using errcode = '42501';
   end if;
 
