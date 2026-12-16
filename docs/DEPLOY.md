@@ -35,7 +35,7 @@ Vercel publishes whatever is on the `main` branch of your GitHub repository
    (save it in your notes; you won't need it day to day) and the region closest to your
    tournament. Click **Create new project** and wait a minute or two until it is ready.
 
-### 1a. Create the tables (run three files, in order)
+### 1a. Create the tables (run four files, in order)
 
 1. In the left sidebar open **SQL Editor**, then **New query**.
 2. In another browser tab, open your GitHub repository and go to `supabase/migrations/`.
@@ -44,6 +44,7 @@ Vercel publishes whatever is on the `main` branch of your GitHub repository
    returned".
 4. Clear the editor (or start a **New query**) and do the same for **`0002_import.sql`**.
 5. Then the same for **`0003_rounds_ballots.sql`**.
+6. And finally **`0004_grants.sql`** (gives the app permission to use the tables).
 
 Run them only once, and in this order. If one shows an error, stop and send the error text
 to Claude.
