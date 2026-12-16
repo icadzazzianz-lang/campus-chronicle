@@ -210,3 +210,7 @@ Realtime: the admin board subscribes to `debates` (status) and `ballots` inserts
 ## 5. Open questions (proposed default in brackets)
 
 See chat / section below — answers will be recorded here.
+
+## 6. Decisions recorded
+- **Panel size:** voting judges per room must be odd: 1 or 3. The draw validator blocks any other number, so a vote can never tie and no casting vote is needed.
+- **Marking scheme:** each speech gets one overall score (no matter/manner/method breakdown). *(interpretation pending confirmation)*
