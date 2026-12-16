@@ -20,7 +20,7 @@ grant anon, authenticated, service_role to authenticator;
 create publication supabase_realtime;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
--- Supabase grants table privileges to API roles by default; RLS restricts rows.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- Newer Supabase projects do NOT grant table privileges to the API roles by
+-- default, so neither does this shim: the migrations must grant what they need
+-- (see 0004_grants.sql). Functions keep Postgres' default EXECUTE for PUBLIC,
+-- as in Supabase, but Supabase may revoke it too, so 0004 grants explicitly.

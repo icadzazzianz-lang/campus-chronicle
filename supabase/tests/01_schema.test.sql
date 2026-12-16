@@ -112,8 +112,9 @@ reset role;
 -- Anonymous: no table access, only released data via views.
 set role anon;
 reset request.jwt.claim.sub;
+select pg_temp.expect_error($$select * from adjudicators$$, 'anon reads adjudicators table');
+select pg_temp.expect_error($$select * from tournaments$$, 'anon reads tournaments table');
 do $$ begin
-  if (select count(*) from adjudicators) <> 0 then raise exception 'anon sees adjudicators'; end if;
   if (select count(*) from public_draw) <> 0 then raise exception 'draft draw is public'; end if;
   if (select count(*) from public_tournaments) < 2 then raise exception 'tournaments not listed publicly'; end if;
 end $$;
@@ -144,4 +145,12 @@ set role anon;
 do $$ begin
   if (select count(*) from public_team_results) <> 1 then raise exception 'revealed results not public'; end if;
 end $$;
+reset role;
+
+-- Privileges (0004): views are read-only; judge RPC is server-only.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select pg_temp.expect_error($$insert into public_tournaments (id, slug, name, format) values (gen_random_uuid(), 'x', 'x', 'ap')$$, 'write through public view');
+select pg_temp.expect_error($$update public_tournaments set name = 'hacked'$$, 'update through public view');
+select pg_temp.expect_error($$select judge_submit_ballot('x', gen_random_uuid(), gen_random_uuid(), 'gov', '[]'::jsonb, null, '[]'::jsonb)$$, 'authenticated calls judge RPC');
 reset role;
