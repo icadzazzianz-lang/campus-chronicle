@@ -29,3 +29,10 @@ supabase db push                 # or paste supabase/migrations/*.sql into the S
 | `npm run db:test` | Applies migrations to a throwaway local Postgres (with a Supabase shim) and runs SQL assertions in `supabase/tests` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
+
+## CSV import
+Admin → tournament → **Import**. Import in this order: teams (institutions are created
+automatically), judges, rooms, conflicts. Each tab has a **Download template** link; sample
+files are in `docs/samples/`. The file is checked first (row-level errors with line numbers);
+nothing is written until it is error-free, and each import is applied in one transaction and
+recorded in the audit log.
