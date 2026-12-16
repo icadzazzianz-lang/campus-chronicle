@@ -1,6 +1,6 @@
 # Debate Tab System — Step 1 Proposal: Schema & Folder Structure
 
-Status: **awaiting approval**. Nothing has been built yet.
+Status: **approved** (2026-12-16).
 
 ## 1. Key architecture decisions
 
@@ -213,4 +213,14 @@ See chat / section below — answers will be recorded here.
 
 ## 6. Decisions recorded
 - **Panel size:** voting judges per room must be odd: 1 or 3. The draw validator blocks any other number, so a vote can never tie and no casting vote is needed.
-- **Marking scheme:** each speech gets one overall score (no matter/manner/method breakdown). *(interpretation pending confirmation)*
+- **Marking scheme:** each speech gets one overall score (no matter/manner/method breakdown).
+- **Conflict status:** a room is flagged when panel ballots disagree on which speaker gave which speech (or on iron-person use), or when a ballot arrives after results were confirmed. Normal split decisions are not conflicts.
+- **Trainees:** may sit on any room in addition to the 1 or 3 voters; they may submit ballots, which never vote or count.
+- **Low-point wins:** each single ballot must give the win to the higher total unless `allowLowPointWins`. On a panel the majority vote decides even if averaged scores favour the loser (`allowPanelLowPointWins`, default true).
+- **Iron-person:** both speeches count toward the team total; only the first counts on the speaker tab, and the speaker is flagged.
+- **Draw strength:** sum of the current points of the opponents a team has faced. **Head-to-head:** used only when exactly two teams are tied and have met.
+- **Odd team count:** the admin must add a swing team; the draw is refused otherwise.
+- **Score steps:** substantives in whole points, replies in half points (configurable).
+- **Elims:** break sizes that are not a power of two get a partial first elim round with byes for top seeds; higher seed takes the first side (admin can override); panels decide by majority, no speaker scores kept.
+- **Reply speeches:** a separate reply speaker tab, not counted in the main speaker tab.
+- **Roles:** Tab Director (everything) and Tab Assistant (enter/review ballots, cannot release rounds or edit setup).
