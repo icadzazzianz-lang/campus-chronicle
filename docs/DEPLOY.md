@@ -99,8 +99,13 @@ Open **Project Settings** (gear icon at the bottom of the sidebar):
 
 ## Step 4 — First sign-in and a test tournament
 
-1. Open `https://<your-address>/admin`. Enter your email and click the button. Open the
-   email **on the same device and browser** and click the link. You are now in the tab room.
+1. **Create your login** (no email needed): in **Supabase → Authentication → Users** click
+   **Add user → Create new user**. Enter your email and a password, tick
+   **Auto Confirm User**, click **Create user**.
+   (If your email is already in the list from an earlier attempt, delete that user first —
+   ⋯ → **Delete user** — then create it again with a password.)
+   Open `https://<your-address>/admin`, enter the same email and password, click **Log in**.
+   You can change your password later at the bottom of the tab room page.
 2. Under **New tournament**, enter a name, a short name (it becomes the web address, e.g.
    `/t/uni-open-2027`) and the format (Asian Parliamentary is the default). Click **Create tournament**.
 3. **Settings**: check number of preliminary rounds, break size, silent rounds, score ranges
@@ -153,11 +158,9 @@ Public site: `https://<your-address>/t/<short-name>` — put it on a slide or a 
 
 ## Adding more tab staff
 
-1. The person opens `/admin` once and requests a sign-in link.
-   Supabase's built-in email sender only sends to people in your **Supabase organization**
-   and only a few emails per hour. Either invite them (Supabase → Organization →
-   **Team** → Invite), or set up your own email sender (Supabase → Authentication →
-   **Emails → SMTP settings**; any email provider works). Do this before the event.
+1. Create their login in **Supabase → Authentication → Users → Add user → Create new user**
+   (email + a temporary password, tick **Auto Confirm User**). Send them the password
+   privately; they can change it after logging in.
 2. In the tournament's **Settings → Tab room team**, add their email as **Tab director** or
    **Tab assistant** (assistants can enter ballots only).
 
@@ -167,8 +170,9 @@ Public site: `https://<your-address>/t/<short-name>` — put it on a slide or a 
 
 | Problem | What to do |
 |---|---|
-| Sign-in email never arrives | Check spam. Make sure the email belongs to your Supabase team (see above). Wait a few minutes — there is an hourly limit. |
-| Sign-in link says "link expired / invalid" | Request a new link and open it on the same device and browser where you requested it. |
+| Can't log in | Check the email and password. Make sure the user exists in Supabase → Authentication → Users and is confirmed. |
+| Sign-in email never arrives | Log in with the password instead. (Emails only reach your Supabase team's addresses and are limited to a few per hour.) |
+| Sign-in link says "link expired / invalid" | Log in with the password, or request a new link and open it on the same device and browser. |
 | Page says "Missing environment variable" | A variable in Vercel is missing or misspelled. Fix it, then **Redeploy**. |
 | Judge says "link not valid" | Copy their link again from **Participants** (or click **new link** if it leaked — the old one stops working). |
 | Judge has bad signal | They can keep scoring offline; the ballot is saved on the phone and sent when the signal returns. Their screen says when it has been received. |
