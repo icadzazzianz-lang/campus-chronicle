@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/services/auth";
 import { Card } from "@/components/ui";
 import { CreateTournamentForm } from "./CreateTournamentForm";
+import { ChangePasswordForm } from "./ChangePasswordForm";
 import { signOut } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export default async function AdminHome() {
       </Card>
       <Card title="New tournament">
         <CreateTournamentForm />
+      </Card>
+      <Card title="Your password">
+        <ChangePasswordForm />
       </Card>
     </main>
   );

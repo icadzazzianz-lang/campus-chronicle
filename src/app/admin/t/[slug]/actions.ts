@@ -249,7 +249,7 @@ export async function addMemberAction(slug: string, email: string, role: "tab_di
     const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
     if (error) return { ok: false, message: error.message };
     const user = data.users.find((u) => u.email?.toLowerCase() === email.trim().toLowerCase());
-    if (!user) return { ok: false, message: "No account with that email yet. Ask them to open the tab room login once, then try again." };
+    if (!user) return { ok: false, message: "No account with that email yet. Create it first in Supabase → Authentication → Users → Add user (tick “Auto Confirm User”), then try again." };
     const { error: e2 } = await ctx.supabase.from("tournament_members").upsert({ tournament_id: ctx.tournament.id, user_id: user.id, role });
     if (e2) return { ok: false, message: e2.message };
     await ctx.supabase.from("audit_log").insert({ tournament_id: ctx.tournament.id, action: "member.add", entity_type: "member", entity_id: user.id, after: { email, role } });

@@ -1,47 +1,74 @@
 "use client";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 import { createSupabaseBrowserClient } from "@/lib/db/client-browser";
 import { Alert, Button, Card, inputClass } from "@/components/ui";
 
+/** Supabase's messages, in plainer words. */
+function friendly(message: string): string {
+  if (/invalid login credentials/i.test(message)) return "Wrong email or password.";
+  if (/email not confirmed/i.test(message)) return "This account is not confirmed yet. In Supabase → Authentication → Users, confirm the user (or recreate it with “Auto Confirm User” ticked).";
+  if (/rate limit/i.test(message)) return "Too many emails sent in the last hour. Wait, or log in with your password instead.";
+  return message;
+}
+
 function LoginForm() {
   const params = useSearchParams();
+  const next = params.get("next") ?? "/admin";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/admin";
+  const [mode, setMode] = useState<"password" | "link">("password");
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
-  const [error, setError] = useState<string | null>(params.get("error") ? "That login link is invalid or expired. Request a new one." : null);
+  const [password, setPassword] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+  const [error, setError] = useState<string | null>(params.get("error") ? "That login link is invalid or expired. Log in with your password, or request a new link." : null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setState("sending");
+    setState("busy");
     setError(null);
-    const next = params.get("next") ?? "/admin";
-    const { error } = await createSupabaseBrowserClient().auth.signInWithOtp({
+    const auth = createSupabaseBrowserClient().auth;
+    if (mode === "password") {
+      const { error } = await auth.signInWithPassword({ email, password });
+      if (error) { setError(friendly(error.message)); setState("idle"); return; }
+      // Full navigation so the server sees the new session cookie.
+      window.location.assign(safeNext);
+      return;
+    }
+    const { error } = await auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`, shouldCreateUser: false },
     });
-    if (error) {
-      setError(error.message);
-      setState("idle");
-    } else setState("sent");
+    if (error) { setError(friendly(error.message)); setState("idle"); } else setState("sent");
   }
 
+  if (state === "sent") {
+    return <Card title="Tab room login"><Alert kind="success">Check {email} for a login link (also the Junk folder).</Alert></Card>;
+  }
   return (
     <Card title="Tab room login">
-      {state === "sent" ? (
-        <Alert kind="success">Check {email} for a login link.</Alert>
-      ) : (
-        <form onSubmit={submit} className="space-y-3">
-          {error && <Alert kind="error">{error}</Alert>}
+      <form onSubmit={submit} className="space-y-3">
+        {error && <Alert kind="error">{error}</Alert>}
+        <label className="block text-sm font-medium">
+          Email
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass + " mt-1"} autoComplete="username" />
+        </label>
+        {mode === "password" && (
           <label className="block text-sm font-medium">
-            Email
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass + " mt-1"} autoComplete="email" />
+            Password
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " mt-1"} autoComplete="current-password" />
           </label>
-          <Button type="submit" disabled={state === "sending"} className="w-full">
-            {state === "sending" ? "Sending…" : "Email me a login link"}
-          </Button>
-        </form>
-      )}
+        )}
+        <Button type="submit" disabled={state === "busy"} className="w-full">
+          {state === "busy" ? "Please wait…" : mode === "password" ? "Log in" : "Email me a login link"}
+        </Button>
+        <button type="button" className="w-full text-center text-sm text-blue-700 underline"
+          onClick={() => { setMode(mode === "password" ? "link" : "password"); setError(null); }}>
+          {mode === "password" ? "Forgot your password? Email me a login link instead" : "Log in with a password instead"}
+        </button>
+      </form>
+      <p className="mt-4 text-xs text-slate-500">
+        No account yet? The tab director creates one in Supabase → Authentication → Users → Add user.
+      </p>
     </Card>
   );
 }
